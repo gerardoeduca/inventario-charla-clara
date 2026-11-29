@@ -7,6 +7,7 @@ import { Chat } from "@/components/radar/Chat";
 import { Importer } from "@/components/radar/Importer";
 import { InventoryTable } from "@/components/radar/InventoryTable";
 import { UsersPanel } from "@/components/admin/UsersPanel";
+import { InventoryAdmin } from "@/components/admin/InventoryAdmin";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuthUi } from "@/lib/auth-ui";
 import { getInventoryWorkspace } from "@/lib/inventory.functions";
@@ -82,6 +83,7 @@ function Dashboard() {
         <TabsList className="h-auto w-full flex-wrap justify-start">
           <TabsTrigger value="consulta">Consulta rápida</TabsTrigger>
           <TabsTrigger value="inventario">Catálogo de inventario</TabsTrigger>
+          {isAdmin && <TabsTrigger value="admin-inventario">Administrar inventario</TabsTrigger>}
           {isAdmin && <TabsTrigger value="usuarios">Gestión de usuarios</TabsTrigger>}
           {isAdmin && <TabsTrigger value="importar">Importar CSV</TabsTrigger>}
           {isAdmin && <TabsTrigger value="auditoria">Auditoría</TabsTrigger>}
@@ -90,6 +92,7 @@ function Dashboard() {
         <TabsContent value="inventario"><InventoryTable rows={data.rows} /></TabsContent>
         {isAdmin && (
           <>
+            <TabsContent value="admin-inventario"><InventoryAdmin rows={data.rows} /></TabsContent>
             <TabsContent value="usuarios">
               <Suspense fallback={<p className="text-sm text-muted-foreground">Cargando usuarios…</p>}><UsersPanel /></Suspense>
             </TabsContent>

@@ -175,3 +175,56 @@ export const importInventory = createServerFn({ method: "POST" })
     };
   });
 
+
+const itemSchema = z.object({
+  id_registro: z.string().trim().min(1).max(50),
+  sku: z.string().trim().min(1).max(80),
+  producto: z.string().trim().min(1).max(200),
+  talla: z.string().trim().min(1).max(20),
+  color: z.string().trim().min(1).max(50),
+  sucursal: z.string().trim().min(1).max(100),
+  unidades_disponibles: z.number().int().min(0).max(1_000_000),
+  estado_inventario: z.enum(["disponible", "bajo", "agotado"]),
+});
+
+async function auditCrud(actorId: string, action: string, details: string) {
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  await supabaseAdmin.rpc("record_import_audit", {
+    _actor_id: actorId,
+    _source_name: "edición manual",
+    _action: action,
+    _result: "completed",
+    _details: details.slice(0, 4000),
+  });
+}
+
+/** Admin-only create (isNew) or update of one inventory record. */
+export const saveInventoryItem = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input) => z.object({ item: itemSchema, isNew: z.boolean() }).parse(input))
+  .handler(async ({ data, context }) => {
+    await requireRole(context, ["admin"]);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const row = { ...data.item, ultima_actualizacion: new Date().toISOString() };
+    const res = data.isNew
+      ? await supabaseAdmin.from("inventory").insert(row)
+      : await supabaseAdmin.from("inventory").update(row).eq("id_registro", row.id_registro);
+    if (res.error) {
+      return { ok: false as const, error: data.isNew ? "No se pudo crear. Puede que ese ID ya exista." : "No se pudo guardar el cambio." };
+    }
+    await auditCrud(context.userId, `${data.isNew ? "registro creado" : "registro editado"} ${row.id_registro}`, JSON.stringify(row));
+    return { ok: true as const };
+  });
+
+/** Admin-only delete of one inventory record. */
+export const deleteInventoryItem = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input) => z.object({ id: z.string().min(1).max(50) }).parse(input))
+  .handler(async ({ data, context }) => {
+    await requireRole(context, ["admin"]);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const res = await supabaseAdmin.from("inventory").delete().eq("id_registro", data.id);
+    if (res.error) return { ok: false as const, error: "No se pudo eliminar el registro." };
+    await auditCrud(context.userId, `registro eliminado ${data.id}`, data.id);
+    return { ok: true as const };
+  });

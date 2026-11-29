@@ -40,3 +40,4 @@ use the editor.
 - Public demo (`/demo`) runs the pure engine in the browser over the bundled sample CSV and never writes audits; why: keep test queries out of real business data.
 - Executive report math lives in pure `src/lib/executive-report.ts` with tests; branch phone numbers live in `src/lib/branches.ts` and the call button hides when a branch has none; why: never dial invented numbers.
 - First admin is created only via `APP_OWNER_SETUP_PASSWORD` on /auth (no fixed owner user ID); why: every remix starts with an empty database and must work without editing IDs.
+- Inventory row CRUD goes through admin-only server functions (`saveInventoryItem`/`deleteInventoryItem`) that audit each change; why: inventory table RLS stays read-only for clients.
