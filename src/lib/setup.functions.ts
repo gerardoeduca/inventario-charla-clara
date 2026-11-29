@@ -28,10 +28,7 @@ export const createFirstOwner = createServerFn({ method: "POST" })
     const admin = await db();
     const { count } = await admin.from("user_roles").select("user_id", { count: "exact", head: true }).eq("role", "admin");
     if ((count ?? 0) > 0) return { ok: false as const, error: "Ya existe un administrador. Inicia sesión normalmente." };
-    const ownerId = process.env["APP_OWNER_USER_ID"];
-    const attrs = { email: data.email, password: data.password, email_confirm: true, ...(ownerId && /^[0-9a-f-]{36}$/i.test(ownerId) ? { id: ownerId } : {}) };
-    let { data: created, error } = await admin.auth.admin.createUser(attrs as Parameters<typeof admin.auth.admin.createUser>[0]);
-    if (error && "id" in attrs) ({ data: created, error } = await admin.auth.admin.createUser({ email: data.email, password: data.password, email_confirm: true }));
+    const { data: created, error } = await admin.auth.admin.createUser({ email: data.email, password: data.password, email_confirm: true });
     if (error || !created.user) return { ok: false as const, error: "No se pudo crear la cuenta. Puede que el correo ya exista." };
     const { error: roleError } = await admin.from("user_roles").insert({ user_id: created.user.id, role: "admin" });
     if (roleError) {

@@ -175,22 +175,3 @@ export const importInventory = createServerFn({ method: "POST" })
     };
   });
 
-export const bootstrapFirstAdmin = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
-  .handler(async ({ context }) => {
-    const ownerId = process.env["APP_OWNER_USER_ID"];
-    if (!ownerId || context.userId !== ownerId) {
-      throw new Error("Forbidden");
-    }
-    const { supabaseAdmin } = await import(
-      "@/integrations/supabase/client.server"
-    );
-    const result = await supabaseAdmin.rpc("bootstrap_first_admin", {
-      _actor_id: context.userId,
-      _owner_id: ownerId,
-    });
-    if (result.error) {
-      throw new Error("El bootstrap inicial está cerrado o no está autorizado");
-    }
-    return { ok: true as const };
-  });
