@@ -39,3 +39,4 @@ use the editor.
 - Commercial pricing/ROI UI lives in `src/components/radar/Commercial.tsx`; ROI math is pure in `src/lib/roi.ts` with tests; why: keep pricing rules testable.
 - Public demo (`/demo`) runs the pure engine in the browser over the bundled sample CSV and never writes audits; why: keep test queries out of real business data.
 - Executive report math lives in pure `src/lib/executive-report.ts` with tests; branch phone numbers live in `src/lib/branches.ts` and the call button hides when a branch has none; why: never dial invented numbers.
+- First admin is created only via `APP_OWNER_SETUP_PASSWORD` on /auth (no fixed owner user ID); why: every remix starts with an empty database and must work without editing IDs.
