@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import type { Answer, DatasetState } from "@/lib/inventory";
+import { isTechnicalLine } from "@/lib/inventory";
 import { queryInventory } from "@/lib/inventory.functions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -58,7 +59,7 @@ export function Chat({ ds, history = [] }: { ds: DatasetState; history?: History
             <div className="ml-auto w-fit max-w-[85%] rounded-xl bg-primary px-3 py-1.5 text-sm text-primary-foreground">{message.q}</div>
             <div className="space-y-2 py-3 text-sm">
               {message.error && <p role="alert" className="text-destructive">{message.error}</p>}
-              {message.answer?.lines.filter((line) => !line.startsWith("Encontré ") && !line.startsWith("Filtros identificados:")).map((line, lineIndex) => <p key={lineIndex}>{line}</p>)}
+              {message.answer?.lines.filter((line) => !isTechnicalLine(line)).map((line, lineIndex) => <p key={lineIndex}>{line}</p>)}
               {message.answer && message.answer.groups.length > 0 && (
                 <div className="space-y-1.5">
                   {message.answer.groups.slice(0, 30).map((group) => <ProductCard key={group.sku + group.sucursal} g={group} />)}
@@ -79,7 +80,9 @@ export function Chat({ ds, history = [] }: { ds: DatasetState; history?: History
                   )}
                 </div>
               ))}
-              {message.answer && <details className="text-xs text-muted-foreground"><summary className="cursor-pointer">Trazabilidad de la consulta</summary><p className="mt-1 break-words font-mono">{message.answer.log}</p></details>}
+              {message.answer && <details className="text-xs text-muted-foreground"><summary className="cursor-pointer">Trazabilidad de la consulta</summary>
+                {message.answer.lines.some((line) => isTechnicalLine(line)) && <ul className="mt-1 space-y-0.5">{message.answer.lines.filter((line) => isTechnicalLine(line)).map((line, lineIndex) => <li key={lineIndex} className="break-words font-mono">{line}</li>)}</ul>}
+                <p className="mt-1 break-words font-mono">{message.answer.log}</p></details>}
             </div>
           </div>
         ))}

@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import csv from "@/data/caso4-inventario.csv?raw";
-import { answer, validateCsv, type Answer } from "@/lib/inventory";
+import { answer, isTechnicalLine, validateCsv, type Answer } from "@/lib/inventory";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ProductCard } from "./ProductCard";
@@ -26,8 +26,11 @@ export function DemoChat() {
     </form>
     <div className="space-y-4">{msgs.map((m, i) => <div key={i} className="space-y-2">
       <div className="ml-auto w-fit max-w-[85%] rounded-xl bg-primary px-3 py-1.5 text-sm text-primary-foreground">{m.q}</div>
-      {m.a.lines.filter((l) => !l.startsWith("Encontré ") && !l.startsWith("Filtros identificados:")).map((l, j) => <p key={j} className="text-sm">{l}</p>)}
+      {m.a.lines.filter((l) => !isTechnicalLine(l)).map((l, j) => <p key={j} className="text-sm">{l}</p>)}
       <div className="grid gap-2 sm:grid-cols-2">{m.a.groups.slice(0, 20).map((g) => <ProductCard key={g.sku + g.sucursal} g={g} />)}</div>
+      <details className="text-xs text-muted-foreground"><summary className="cursor-pointer">Trazabilidad de la consulta</summary>
+        <ul className="mt-1 space-y-0.5">{m.a.lines.filter((l) => isTechnicalLine(l)).map((l, j) => <li key={j} className="break-words font-mono">{l}</li>)}</ul>
+        <p className="mt-1 break-words font-mono">{m.a.log}</p></details>
     </div>)}</div>
   </section>;
 }

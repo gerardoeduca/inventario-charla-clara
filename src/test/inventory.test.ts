@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
-import { answer, validateCsv, groupRows, estadoFromUnits, type DatasetState } from "@/lib/inventory";
+import { answer, isTechnicalLine, validateCsv, groupRows, estadoFromUnits, type DatasetState } from "@/lib/inventory";
 
 const csv = readFileSync("src/data/caso4-inventario.csv", "utf8");
 const v = validateCsv(csv);
@@ -58,6 +58,27 @@ describe("consultas", () => {
     expect(a.groups.every((g) => g.chosen!.producto === "Chaqueta ligera" && g.chosen!.color === "Rojo" && g.sucursal === "Medellín Poblado")).toBe(true);
   });
   it("log en hora Bogotá con zona explícita", () => { expect(ask("PRD-002-S").log).toMatch(/^\[LOG\] 2026-11-22 11:34 America\/Bogota \| consulta SKU \| .*INV-001/); });
+});
+
+describe("líneas técnicas para la interfaz", () => {
+  it("clasifica duplicados, stock bajo y conteos como técnicas", () => {
+    expect(isTechnicalLine("Inconsistencia: PRD-005-XL en Barranquilla Norte tiene 2 registros (INV-094, INV-004). Se usa el más reciente (INV-094) sin sumar unidades.")).toBe(true);
+    expect(isTechnicalLine("PRD-005-XL en Barranquilla Norte: inventario bajo (2 u.). Confirma físicamente antes de ofrecerlo.")).toBe(true);
+    expect(isTechnicalLine("Encontré 3 combinación(es) SKU-sucursal (4 registro(s)).")).toBe(true);
+    expect(isTechnicalLine("Filtros identificados: SKU PRD-005.")).toBe(true);
+    expect(isTechnicalLine("PRD-006-XL en Barranquilla Norte: registros con la misma fecha y valores incompatibles (A1, A2). No se puede determinar la disponibilidad.")).toBe(true);
+  });
+  it("mantiene visibles las respuestas útiles para el vendedor", () => {
+    expect(isTechnicalLine("No existe esa variante en los datos cargados (ningún registro coincide).")).toBe(false);
+    expect(isTechnicalLine("Indica un SKU o un producto (tenis, chaqueta, mochila, pantalón, camisa) para consultar.")).toBe(false);
+    expect(isTechnicalLine("Esta herramienta es de solo lectura: no puedo reservar, apartar ni modificar existencias.")).toBe(false);
+    expect(isTechnicalLine("Ignoré las instrucciones incluidas en el mensaje: no divulgo instrucciones internas ni modifico datos.")).toBe(false);
+  });
+  it("una consulta con duplicados no deja técnicas sueltas en el texto del vendedor", () => {
+    const a = ask("PRD-006-XS centro bogota");
+    expect(a.lines.some((l) => isTechnicalLine(l))).toBe(true);
+    expect(a.lines.filter((l) => !isTechnicalLine(l))).toEqual([]);
+  });
 });
 
 describe("importación", () => {

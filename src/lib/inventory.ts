@@ -221,6 +221,17 @@ export function answer(input: string, ds: DatasetState, now: Date = new Date()):
   return finish({ ...base, intent, lines, groups, alternatives, consultedIds: [...consulted], action: `lectura; ${out.length} resultado(s) mostrados, sin cambios` }, now);
 }
 
+/** Líneas técnicas del motor (duplicados, conteos, reglas de estado) que la interfaz
+ *  no debe mostrar sueltas: viajan a la trazabilidad o a la tarjeta del producto. */
+export function isTechnicalLine(line: string): boolean {
+  return line.startsWith("Encontré ")
+    || line.startsWith("Filtros identificados:")
+    || line.startsWith("Inconsistencia:")
+    || line.includes("registros con la misma fecha y valores incompatibles")
+    || line.includes("inventario bajo (")
+    || line.includes("el estado registrado");
+}
+
 /** Una alternativa es coherente si es el mismo producto y cambia como máximo un atributo (talla, color o sucursal). */
 export function isCoherentAlternative(from: Row, to: Row): boolean {
   if (from.producto !== to.producto) return false;
