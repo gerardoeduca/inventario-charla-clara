@@ -107,6 +107,57 @@ export type Database = {
         }
         Relationships: []
       }
+      simulated_sales: {
+        Row: {
+          categoria: string
+          color: string
+          fecha: string
+          id: string
+          is_simulated: boolean
+          precio_unitario_cop: number
+          producto: string
+          simulation_version: string
+          sku: string
+          source_record: string
+          sucursal: string
+          talla: string
+          total_cop: number | null
+          unidades: number
+        }
+        Insert: {
+          categoria: string
+          color: string
+          fecha: string
+          id: string
+          is_simulated?: boolean
+          precio_unitario_cop: number
+          producto: string
+          simulation_version?: string
+          sku: string
+          source_record: string
+          sucursal: string
+          talla: string
+          total_cop?: number | null
+          unidades: number
+        }
+        Update: {
+          categoria?: string
+          color?: string
+          fecha?: string
+          id?: string
+          is_simulated?: boolean
+          precio_unitario_cop?: number
+          producto?: string
+          simulation_version?: string
+          sku?: string
+          source_record?: string
+          sucursal?: string
+          talla?: string
+          total_cop?: number | null
+          unidades?: number
+        }
+        Relationships: []
+      }
       user_roles: {
         Row: {
           created_at: string

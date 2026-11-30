@@ -77,6 +77,14 @@ export interface Group {
   duplicate: boolean; indeterminate: boolean;
 }
 
+/** Freshness first; stock breaks exact timestamp ties. Unknown stock stays unknown. */
+export function compareGroups(a: Group, b: Group): number {
+  const dateA = a.chosen?.ts ?? a.records[0]?.ts ?? 0;
+  const dateB = b.chosen?.ts ?? b.records[0]?.ts ?? 0;
+  return dateB - dateA || (b.chosen?.unidades ?? -1) - (a.chosen?.unidades ?? -1)
+    || a.sku.localeCompare(b.sku) || a.sucursal.localeCompare(b.sucursal);
+}
+
 export function groupRows(rows: Row[]): Group[] {
   const m = new Map<string, Row[]>();
   for (const r of rows) { const k = `${r.sku}|${r.sucursal}`; m.set(k, [...(m.get(k) ?? []), r]); }
@@ -190,7 +198,7 @@ export function answer(input: string, ds: DatasetState, now: Date = new Date()):
   lines.push(`Filtros identificados: ${filters.join(", ")}.`);
   if (!rows.length) return finish({ ...base, intent, lines: [...lines, "No existe esa variante en los datos cargados (ningún registro coincide)."], action: "sin coincidencias" }, now);
 
-  const groups = groupRows(rows).sort((a, b) => a.sku.localeCompare(b.sku) || a.sucursal.localeCompare(b.sucursal));
+  const groups = groupRows(rows).sort(compareGroups);
   const allGroups = groupRows(ds.rows);
   const alternatives: Answer["alternatives"] = [];
   const consulted = new Set(rows.map((r) => r.id_registro));
@@ -211,7 +219,7 @@ export function answer(input: string, ds: DatasetState, now: Date = new Date()):
           if (o.sucursal !== c.sucursal) d.push(`sucursal ${o.sucursal}`);
           const score = (o.chosen!.talla === c.talla ? 0 : 2) + (o.chosen!.color === c.color ? 0 : 1) + (o.sucursal === c.sucursal ? 0 : 1) + (o.sku === c.sku ? 0 : 1);
           return { group: o, diff: d.join(", ") || "misma variante", score };
-        }).filter((o) => isCoherentAlternative(c, o.group.chosen!)).sort((a, b) => a.score - b.score || b.group.chosen!.unidades - a.group.chosen!.unidades).slice(0, 3);
+        }).filter((o) => o.group.chosen && isCoherentAlternative(c, o.group.chosen)).sort((a, b) => a.score - b.score || compareGroups(a.group, b.group)).slice(0, 3);
       opts.forEach((o) => o.group.records.forEach((r) => consulted.add(r.id_registro)));
       alternatives.push({ from: g, options: opts.map(({ group, diff }) => ({ group, diff })) });
     }

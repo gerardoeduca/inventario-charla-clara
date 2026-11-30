@@ -41,3 +41,5 @@ use the editor.
 - Executive report math lives in pure `src/lib/executive-report.ts` with tests; branch phone numbers live in `src/lib/branches.ts` and the call button hides when a branch has none; why: never dial invented numbers.
 - First admin is created only via `APP_OWNER_SETUP_PASSWORD` on /auth (no fixed owner user ID); why: every remix starts with an empty database and must work without editing IDs.
 - Inventory row CRUD goes through admin-only server functions (`saveInventoryItem`/`deleteInventoryItem`) that audit each change; why: inventory table RLS stays read-only for clients.
+- Sales analytics uses immutable seeded simulation snapshots in a separate admin-readable table and pure calculations; why: demonstrations must never decrement inventory or imply actual sales.
+- Browser speech recognition is initialized after hydration and only fills the query for explicit submission; why: recognition availability varies and transcriptions must not trigger accidental audits.

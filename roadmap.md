@@ -21,3 +21,12 @@
 - Registro público, autopromoción, escrituras de vendedor, importaciones y rollback, inmutabilidad de auditoría y cualquier TRUNCATE: requieren escritura o borrado.
 - Sesión de vendedor y persistencia entre usuarios distintos: no existe una identidad vendedor; no se creó una para evitar escrituras.
 - Inicio de sesión mediante contraseña: se verificó el formulario y el acceso con una sesión administrativa verificada, no una contraseña real.
+
+## Paquete consolidado solicitado
+- [ ] Crear y cargar ventas simuladas octubre/noviembre 2026 en COP, separadas del inventario real.
+- [ ] Añadir análisis administrativo: KPIs, porcentajes, comparación, tendencia, filtros y exportaciones.
+- [ ] Sustituir encuesta por PQR con formulario y QR oficial; acceso en terminal.
+- [ ] Desplegar fuentes retail antes de planes, diferenciando referencias no verificadas.
+- [ ] Ordenar tarjetas por fecha descendente y stock descendente en empate.
+- [ ] Incorporar voz en consulta y demo con revisión antes de enviar y estados de error.
+- [ ] Verificar reglas con pruebas y recorridos administrativos/vendedor y revisar créditos.

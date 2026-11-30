@@ -4,6 +4,7 @@ import { answer, isTechnicalLine, validateCsv, type Answer } from "@/lib/invento
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ProductCard } from "./ProductCard";
+import { VoiceSearch } from "./VoiceSearch";
 
 const EXAMPLES = [["Consultar PRD-002-S", "PRD-002-S"], ["Chaqueta ligera en Medellín", "chaqueta ligera en Medellín"], ["Existencias de talla L", "talla L"]] as const;
 
@@ -22,6 +23,7 @@ export function DemoChat() {
     <div className="flex flex-wrap gap-1.5" aria-label="Consultas rápidas">{EXAMPLES.map(([label, query]) => <Button key={label} size="sm" variant="outline" className="h-7 rounded-full text-xs" onClick={() => send(query)}>{label}</Button>)}</div>
     <form className="flex flex-wrap gap-2" onSubmit={(e) => { e.preventDefault(); send(q); }}>
       <Input value={q} onChange={(e) => setQ(e.target.value)} className="min-w-0 flex-1 basis-64" placeholder="Referencia o producto, talla, color y ciudad" aria-label="Consulta" />
+      <VoiceSearch onTranscript={setQ} />
       <Button type="submit">Consultar</Button>
     </form>
     <div className="space-y-4">{msgs.map((m, i) => <div key={i} className="space-y-2">

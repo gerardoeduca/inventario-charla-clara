@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { EstadoBadge } from "./shared";
 import { ProductCard } from "./ProductCard";
+import { VoiceSearch } from "./VoiceSearch";
 import { fmtBogota } from "@/lib/inventory";
 
 import type { DetailedAudit as HistoryRow } from "@/lib/query-audit";
@@ -50,6 +51,7 @@ export function Chat({ ds, history = [] }: { ds: DatasetState; history?: History
       </div>
       <form className="flex flex-wrap gap-2 border-b py-3" onSubmit={(event) => { event.preventDefault(); send(q); }}>
         <Input value={q} onChange={(event) => setQ(event.target.value)} className="min-w-0 flex-1 basis-64" placeholder="Referencia o producto, talla, color y ciudad" aria-label="Consulta" />
+        <VoiceSearch onTranscript={setQ} disabled={mutation.isPending} />
         <Button type="submit" disabled={mutation.isPending}>Consultar</Button>
       </form>
       <div className="min-h-48 space-y-4 py-3">

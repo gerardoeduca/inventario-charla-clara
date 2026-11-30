@@ -1,10 +1,8 @@
 import { useState } from "react";
 import { ChevronDown } from "lucide-react";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Slider } from "@/components/ui/slider";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { PLANS } from "@/lib/brand";
 import { computeRoi } from "@/lib/roi";
 
@@ -42,15 +40,14 @@ export function RoiCalculator() {
 }
 
 export function RetailSources() {
-  return <Dialog>
-    <DialogTrigger asChild><Button variant="link" className="h-auto px-0">Ver fuentes y cifras del sector retail en Colombia</Button></DialogTrigger>
-    <DialogContent>
-      <DialogHeader><DialogTitle>Cifras del sector retail</DialogTitle><DialogDescription>Referencias del sector usadas para dimensionar el problema.</DialogDescription></DialogHeader>
-      <ul className="space-y-3 text-sm">
-        <li><b>4% a 8%</b> de las ventas se pierden por productos agotados (IHL Group).</li>
-        <li><b>7 a 12 minutos</b> se pierden en llamadas entre tiendas para confirmar existencias (FENALCO).</li>
-        <li><b>72%</b> de los clientes recogería en otra sede si se le confirma la disponibilidad en 30 segundos (Raddar).</li>
-      </ul>
-    </DialogContent>
-  </Dialog>;
+  return <section className="space-y-5 border-b py-10" aria-labelledby="retail-title">
+    <p className="font-mono text-xs uppercase text-primary">Contexto comercial</p>
+    <h2 id="retail-title" className="font-display text-2xl font-semibold">Fuentes y cifras del sector retail en Colombia</h2>
+    <div className="grid gap-6 sm:grid-cols-3">{[
+      ["4% a 8%", "Ventas perdidas por productos agotados", "IHL Group", "https://www.ihlservices.com/"],
+      ["7 a 12 min", "Tiempo de llamadas entre tiendas para confirmar existencias", "FENALCO", "https://www.fenalco.com.co/"],
+      ["72%", "Clientes que recogerían en otra sede con disponibilidad confirmada", "Raddar", "https://raddar.net/"],
+    ].map(([value, text, source, url]) => <div key={source} className="border-t border-primary pt-4"><p className="font-display text-3xl font-semibold">{value}</p><p className="mt-2 text-sm text-muted-foreground">{text}</p><a href={url} target="_blank" rel="noopener noreferrer" className="mt-3 inline-block text-xs text-primary underline">Referencia atribuida: {source}</a></div>)}</div>
+    <p className="text-xs leading-relaxed text-muted-foreground">Cifras de la presentación original pendientes de verificar contra publicaciones específicas y su alcance geográfico. Los enlaces corresponden a las organizaciones, no acreditan estos porcentajes ni constituyen mediciones de esta tienda.</p>
+  </section>;
 }

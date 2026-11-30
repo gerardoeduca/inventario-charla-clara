@@ -8,6 +8,9 @@ import { Importer } from "@/components/radar/Importer";
 import { InventoryTable } from "@/components/radar/InventoryTable";
 import { UsersPanel } from "@/components/admin/UsersPanel";
 import { InventoryAdmin } from "@/components/admin/InventoryAdmin";
+import { SalesAnalytics, salesQuery } from "@/components/admin/SalesAnalytics";
+import { SURVEY_URL } from "@/lib/brand";
+import { MessageSquare } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuthUi } from "@/lib/auth-ui";
 import { getInventoryWorkspace } from "@/lib/inventory.functions";
@@ -35,7 +38,11 @@ export const Route = createFileRoute("/_authenticated/dashboard")({
       { name: "twitter:card", content: "summary" },
     ],
   }),
-  loader: ({ context }) => context.queryClient.ensureQueryData(workspaceQuery),
+  loader: async ({ context }) => {
+    const workspace = await context.queryClient.ensureQueryData(workspaceQuery);
+    if (workspace.roles.includes("admin")) await context.queryClient.ensureQueryData(salesQuery);
+    return workspace;
+  },
   component: Dashboard,
 });
 
@@ -76,7 +83,7 @@ function Dashboard() {
           </div>
           <p className="text-xs text-muted-foreground">{user?.email} · {data.rows.length} registros</p>
         </div>
-        <div className="flex flex-wrap items-center gap-2"><StoreNameField /><Button variant="outline" size="sm" onClick={() => void signOut()}>Cerrar sesión</Button></div>
+        <div className="flex flex-wrap items-center gap-2"><StoreNameField /><Button asChild variant="outline" size="sm"><a href={SURVEY_URL} target="_blank" rel="noopener noreferrer"><MessageSquare className="size-4" /> PQR del vendedor</a></Button><Button variant="outline" size="sm" onClick={() => void signOut()}>Cerrar sesión</Button></div>
       </header>
 
       <Tabs defaultValue="consulta" className="space-y-4">
@@ -87,11 +94,13 @@ function Dashboard() {
           {isAdmin && <TabsTrigger value="usuarios">Gestión de usuarios</TabsTrigger>}
           {isAdmin && <TabsTrigger value="importar">Importar CSV</TabsTrigger>}
           {isAdmin && <TabsTrigger value="auditoria">Auditoría</TabsTrigger>}
+          {isAdmin && <TabsTrigger value="ventas">Análisis de Ventas</TabsTrigger>}
         </TabsList>
         <TabsContent value="consulta"><Chat ds={{ rows: data.rows, status: "ok" }} history={data.audit.filter((a) => a.actor_id === user?.id && (a.query_text || a.intention.startsWith("consulta")))} /></TabsContent>
         <TabsContent value="inventario"><InventoryTable rows={data.rows} /></TabsContent>
         {isAdmin && (
           <>
+            <TabsContent value="ventas"><SalesAnalytics /></TabsContent>
             <TabsContent value="admin-inventario"><InventoryAdmin rows={data.rows} /></TabsContent>
             <TabsContent value="usuarios">
               <Suspense fallback={<p className="text-sm text-muted-foreground">Cargando usuarios…</p>}><UsersPanel /></Suspense>
