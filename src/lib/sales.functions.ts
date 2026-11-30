@@ -8,5 +8,8 @@ export const getSimulatedSales = createServerFn({ method: "GET" })
     if (role.error || !role.data) throw new Error("Acceso exclusivo para administradores.");
     const { data, error } = await context.supabase.from("simulated_sales").select("*").order("fecha").order("id").limit(1000);
     if (error) throw new Error("No se pudieron cargar las ventas simuladas.");
-    return data ?? [];
+    return (data ?? []).map((sale) => ({
+      ...sale,
+      total_cop: sale.total_cop ?? sale.unidades * sale.precio_unitario_cop,
+    }));
   });
