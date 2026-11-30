@@ -28,25 +28,21 @@ export function AuditTable({ rows, emails, inventory = [] }: { rows: Row[]; emai
   if (rows.length === 0) return <p className="text-xs text-muted-foreground">Aún no hay registros de auditoría visibles.</p>;
   return (
     <div className="space-y-4">
-      <div className="flex items-center gap-1">
-        <h3 className="font-display text-base font-semibold">Lectura de la auditoría</h3>
-        <HelpHint label="Ayuda de auditoría" text="Consultas registradas cuenta las preguntas guardadas. Oportunidades de traslado señala stock en otra sede. Tendencias de búsqueda resume lo más pedido. Trazabilidad conserva usuario, hora, respuesta e identificadores sin alterar el historial." />
-      </div>
       <div className="grid gap-4 lg:grid-cols-2">
         <article className="space-y-3 rounded-xl border bg-card p-4">
-          <h3 className="font-semibold">1. Consultas registradas</h3>
+          <div className="flex items-center gap-1"><h3 className="font-semibold">1. Consultas registradas</h3><HelpHint label="Ayuda sobre consultas registradas" text="Cuenta las consultas detalladas visibles guardadas en la auditoría. El resumen no representa ventas perdidas confirmadas." /></div>
           <p className="font-display text-3xl font-semibold">{metrics.total}</p>
           <p className="text-xs text-muted-foreground">{metrics.unavailable} sin stock o sin coincidencias. El resumen usa los últimos {rows.length} registros visibles y no representa ventas perdidas confirmadas.</p>
           <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar por usuario, pregunta, respuesta o sucursal…" aria-label="Buscar en auditoría" />
         </article>
         <article className="space-y-3 rounded-xl border bg-card p-4">
-          <h3 className="font-semibold">2. Oportunidades de traslado</h3>
+          <div className="flex items-center gap-1"><h3 className="font-semibold">2. Oportunidades de traslado</h3><HelpHint label="Ayuda sobre oportunidades de traslado" text="Muestra referencias consultadas sin stock en una sede que sí tienen unidades disponibles en otra. Es una sugerencia logística, no una reserva." /></div>
           {transfers.length === 0 ? <p className="text-sm text-muted-foreground">No hay unidades en otra sede para las referencias consultadas en cero.</p> : transfers.map((t) => (
             <p key={t.sku + t.to} className="rounded-lg border border-warning bg-warning/20 p-3 text-sm"><b>Alerta logística:</b> {t.queries} {t.queries === 1 ? "consulta" : "consultas"} de {t.sku} ({t.producto}) en {t.to} (0 unidades). Hay {t.units} unidades en {t.from}. Sugerencia: solicitar traslado inter-sedes.</p>
           ))}
         </article>
         <article className="space-y-3 rounded-xl border bg-card p-4">
-          <h3 className="font-semibold">3. Tendencias de búsqueda</h3>
+          <div className="flex items-center gap-1"><h3 className="font-semibold">3. Tendencias de búsqueda</h3><HelpHint label="Ayuda sobre tendencias de búsqueda" text="Resume las preguntas y referencias más frecuentes en los registros visibles; describe búsquedas, no ventas." /></div>
           <div className="grid gap-4 sm:grid-cols-2">
             {trends.map((list) => (
               <div key={list.title}>
@@ -57,7 +53,7 @@ export function AuditTable({ rows, emails, inventory = [] }: { rows: Row[]; emai
           </div>
         </article>
         <article className="space-y-3 rounded-xl border bg-card p-4">
-          <h3 className="font-semibold">4. Trazabilidad</h3>
+          <div className="flex items-center gap-1"><h3 className="font-semibold">4. Trazabilidad y detalle</h3><HelpHint label="Ayuda sobre trazabilidad y detalle" text="Permite revisar quién consultó, cuándo, qué preguntó, la respuesta registrada y los identificadores. Las sucursales son las consultadas, no la ubicación del vendedor." /></div>
           <p className="text-xs text-muted-foreground">Cada fila conserva la hora de Colombia, el usuario, la pregunta, la respuesta registrada y los identificadores consultados. Las sucursales corresponden al inventario consultado, no a la ubicación del vendedor.</p>
           <p className="text-sm">{metrics.vendors.length} {metrics.vendors.length === 1 ? "usuario con consultas detalladas" : "usuarios con consultas detalladas"} · {metrics.branches.length} sucursales en el resumen.</p>
         </article>

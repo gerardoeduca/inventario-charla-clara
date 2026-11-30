@@ -24,7 +24,8 @@ export function executiveSummary(audits: DetailedAudit[], rows: Row[], ticket = 
   const topUnmet = ranked.slice(0, 5);
   const unmetQueries = ranked.reduce((sum, item) => sum + item.queries, 0);
   const price = Math.max(0, ticket);
-  return { transfers, rescuedUnits, rescuedValue: rescuedUnits * price, topUnmet, unmetQueries, unmetValue: unmetQueries * price };
+  const unmetDemandValue = unmetQueries * price;
+  return { transfers, rescuedUnits, rescuedValue: rescuedUnits * price, topUnmet, unmetQueries, unmetDemandValue, unmetValue: unmetDemandValue };
 }
 
 export const fmtCop = (n: number) => `$${n.toLocaleString("es-CO")} COP`;

@@ -27,16 +27,16 @@ export function ExecutiveReport({ audits, rows }: { audits: DetailedAudit[]; row
       </header>
       <div className="grid gap-4 sm:grid-cols-2">
         <section className="rounded-xl border p-4">
-          <h3 className="mb-1 font-semibold">Dinero potencial rescatado</h3>
+          <div className="mb-1 flex items-center gap-1"><h3 className="font-semibold">Dinero potencial rescatado</h3><HelpHint label="Ayuda sobre dinero potencial rescatado" text="Estimación del valor de las unidades disponibles en otras sedes que podrían trasladarse, calculada con el ticket promedio. No representa ventas realizadas." /></div>
           <p className="font-display text-3xl font-semibold text-primary">{fmtCop(s.rescuedValue)}</p>
           {s.rescuedValue === 0 && <p role="status" className="mt-3 rounded-lg border border-warning bg-warning/20 p-3 text-sm font-medium">No hay unidades disponibles en otras tiendas para trasladar las referencias consultadas.</p>}
           <p className="mt-2 text-xs text-muted-foreground">{s.rescuedUnits} unidades sugeridas en traslados inter-sedes × ticket promedio de {fmtCop(ticket)}. Estimación potencial, no ventas confirmadas.</p>
           {s.transfers.length > 0 && <ul className="mt-2 space-y-1 text-xs">{s.transfers.slice(0, 8).map((t) => <li key={t.sku + t.to}>{t.sku} ({t.producto}): {t.from} → {t.to} · {t.queries} consultas, {t.units} u. disponibles</li>)}</ul>}
         </section>
         <section className="rounded-xl border p-4">
-          <h3 className="mb-1 font-semibold">Demanda estimada no atendida</h3>
-          <p className="font-display text-3xl font-semibold">{fmtCop(s.unmetValue)}</p>
-          <p className="mt-2 text-sm font-medium">Interés comercial estimado (no constituye venta perdida confirmada)</p>
+          <div className="mb-1 flex items-center gap-1"><h3 className="font-semibold">Demanda estimada no atendida</h3><HelpHint label="Ayuda sobre demanda estimada no atendida" text="Suma consultas de prendas agotadas y las valora con el ticket promedio. Es un indicador de interés comercial; no confirma que se hubiera realizado una venta." /></div>
+          <p className="font-display text-3xl font-semibold">{fmtCop(s.unmetDemandValue)}</p>
+          <p className="mt-2 text-sm font-medium">Interés comercial estimado en prendas agotadas (no constituye venta perdida confirmada).</p>
           <p className="mt-1 text-xs text-muted-foreground">{s.unmetQueries} {s.unmetQueries === 1 ? "consulta" : "consultas"} de referencias con stock 0 × ticket promedio de {fmtCop(ticket)}.</p>
           {s.topUnmet.length ? <ol className="mt-3 list-decimal space-y-1 pl-5 text-xs">{s.topUnmet.map((u) => <li key={u.sku}><span className="font-mono">{u.sku}</span> {u.producto} — {u.queries} {u.queries === 1 ? "consulta" : "consultas"}</li>)}</ol> : <p className="mt-3 text-xs text-muted-foreground">Aún no hay consultas sobre prendas agotadas.</p>}
         </section>

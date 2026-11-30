@@ -21,7 +21,7 @@ describe("executiveSummary", () => {
     const s = executiveSummary([audit("PRD-1", "Cali")], [row("Cali", 0)]);
     expect(s.rescuedValue).toBe(0);
     expect(s.unmetQueries).toBe(1);
-    expect(s.unmetValue).toBe(85000);
+    expect(s.unmetDemandValue).toBe(85000);
     expect(s.topUnmet).toEqual([{ sku: "PRD-1", producto: "Chaqueta", queries: 1 }]);
   });
 });

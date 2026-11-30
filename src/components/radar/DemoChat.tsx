@@ -38,9 +38,9 @@ export function DemoChat() {
     </form>
     <div className="space-y-4">{msgs.map((m, i) => <div key={i} className="space-y-2">
       <div className="ml-auto w-fit max-w-[85%] rounded-xl bg-primary px-3 py-1.5 text-sm text-primary-foreground">{m.q}</div>
-      <div className="flex justify-end"><SpeakButton text={answerSpeech(m.a)} onSpeak={speech.speak} /></div>
+      <div className="flex justify-end"><SpeakButton text={answerSpeech(m.a)} speaking={speech.speakingText === answerSpeech(m.a)} onSpeak={speech.speak} onStop={speech.stop} /></div>
       {m.a.lines.filter((l) => !isTechnicalLine(l)).map((l, j) => <p key={j} className="text-sm">{l}</p>)}
-      <div className="grid gap-2 sm:grid-cols-2">{m.a.groups.slice(0, 20).map((g) => <ProductCard key={g.sku + g.sucursal} g={g} />)}</div>
+      <div className="grid gap-2 sm:grid-cols-2">{m.a.groups.slice(0, 20).map((g) => <ProductCard key={g.sku + g.sucursal} g={g} inventoryRows={rows} />)}</div>
       {m.a.alternatives.map((alternative) => {
         const from = alternative.from.chosen;
         return from ? <FulfillmentPanel key={`plan-${alternative.from.sku}-${alternative.from.sucursal}`} from={from} options={alternative.options.map((option) => ({ sucursal: option.group.sucursal, chosen: option.group.chosen }))} /> : null;

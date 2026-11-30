@@ -73,12 +73,12 @@ export function Chat({ ds, history = [] }: { ds: DatasetState; history?: History
           <div key={index} className="space-y-2">
             <div className="ml-auto w-fit max-w-[85%] rounded-xl bg-primary px-3 py-1.5 text-sm text-primary-foreground">{message.q}</div>
             <div className="space-y-2 py-3 text-sm">
-              {(message.answer || message.error) && <div className="flex justify-end"><SpeakButton text={message.answer ? answerSpeech(message.answer) : message.error ?? ""} onSpeak={speech.speak} /></div>}
+              {(message.answer || message.error) && <div className="flex justify-end"><SpeakButton text={message.answer ? answerSpeech(message.answer) : message.error ?? ""} speaking={speech.speakingText === (message.answer ? answerSpeech(message.answer) : message.error ?? "")} onSpeak={speech.speak} onStop={speech.stop} /></div>}
               {message.error && <p role="alert" className="text-destructive">{message.error}</p>}
               {message.answer?.lines.filter((line) => !isTechnicalLine(line)).map((line, lineIndex) => <p key={lineIndex}>{line}</p>)}
               {message.answer && message.answer.groups.length > 0 && (
                 <div className="space-y-1.5">
-                  {message.answer.groups.slice(0, 30).map((group) => <ProductCard key={group.sku + group.sucursal} g={group} />)}
+                  {message.answer.groups.slice(0, 30).map((group) => <ProductCard key={group.sku + group.sucursal} g={group} inventoryRows={ds.rows} />)}
                   {message.answer.groups.length > 30 && <p className="text-xs text-muted-foreground">Mostrando 30 de {message.answer.groups.length}. Afina la consulta o usa la tabla.</p>}
                 </div>
               )}

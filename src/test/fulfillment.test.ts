@@ -13,7 +13,17 @@ describe("fulfillmentSteps", () => {
     expect(plan?.steps.map((step) => step.priority)).toEqual([1, 2, 3]);
     expect(plan?.steps[1]?.title).toContain("Click & Collect");
     expect(plan?.steps[1]?.detail).toContain("4 a 6 días hábiles");
+    expect(plan?.steps[1]?.detail).toContain("abono previo");
     expect(plan?.steps[2]?.detail).toContain("flete lo asume el cliente");
+  });
+  it("prioriza una alternativa local sin cambiar la sucursal de origen del traslado", () => {
+    const from = row("Norte Bogotá", 0);
+    const localAlternative = { ...row("Norte Bogotá", 3), sku: "PRD-002-M", talla: "M" };
+    const donor = row("Cali Centro", 8);
+    const plan = fulfillmentSteps(from, [{ sucursal: "Cali Centro", chosen: donor }], [{ sucursal: "Norte Bogotá", chosen: localAlternative }]);
+    expect(plan?.donor).toEqual(donor);
+    expect(plan?.steps[0]?.detail).toContain("Alternativa inmediata en tienda local");
+    expect(plan?.steps[1]?.detail).toContain("Cali Centro");
   });
   it("no propone traslado si ninguna otra sede tiene unidades", () => {
     expect(fulfillmentSteps(row("Norte Bogotá", 0), [{ sucursal: "Norte Bogotá", chosen: row("Norte Bogotá", 0) }])).toBeNull();

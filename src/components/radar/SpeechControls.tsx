@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Square, Volume2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -7,14 +7,18 @@ import { speakSpanish, stopSpanish } from "@/lib/speech";
 
 export function useSpeechReader() {
   const [auto, setAuto] = useState(false);
-  const [speaking, setSpeaking] = useState(false);
+  const [speakingText, setSpeakingText] = useState("");
+  const activeSpeech = useRef(0);
   const speak = useCallback((text: string) => {
-    setSpeaking(true);
-    speakSpanish(text, () => setSpeaking(false));
+    const id = ++activeSpeech.current;
+    setSpeakingText(text);
+    speakSpanish(text, () => {
+      if (activeSpeech.current === id) setSpeakingText("");
+    });
   }, []);
-  const stop = useCallback(() => { stopSpanish(); setSpeaking(false); }, []);
+  const stop = useCallback(() => { activeSpeech.current++; stopSpanish(); setSpeakingText(""); }, []);
   useEffect(() => () => stopSpanish(), []);
-  return { auto, setAuto, speaking, speak, stop };
+  return { auto, setAuto, speaking: Boolean(speakingText), speakingText, speak, stop };
 }
 
 export function SpeechControls({ auto, onAuto, speaking, onStop }: { auto: boolean; onAuto: (value: boolean) => void; speaking: boolean; onStop: () => void }) {
@@ -31,10 +35,10 @@ export function SpeechControls({ auto, onAuto, speaking, onStop }: { auto: boole
   );
 }
 
-export function SpeakButton({ text, onSpeak }: { text: string; onSpeak: (text: string) => void }) {
+export function SpeakButton({ text, speaking, onSpeak, onStop }: { text: string; speaking: boolean; onSpeak: (text: string) => void; onStop: () => void }) {
   return (
-    <Button type="button" size="icon" variant="ghost" className="size-7" aria-label="Leer resumen en voz alta" title="Leer resumen en voz alta" onClick={() => onSpeak(text)}>
-      <Volume2 className="size-4" />
+    <Button type="button" size="icon" variant="ghost" className="size-7" aria-label={speaking ? "Detener lectura" : "Leer resumen en voz alta"} title={speaking ? "Detener lectura" : "Leer resumen en voz alta"} onClick={speaking ? onStop : () => onSpeak(text)}>
+      {speaking ? <Square className="size-4" /> : <Volume2 className="size-4" />}
     </Button>
   );
 }
