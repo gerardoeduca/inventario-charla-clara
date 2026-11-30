@@ -20,6 +20,8 @@ describe("executiveSummary", () => {
   it("lista como demanda insatisfecha prendas en 0 unidades aunque nadie tenga stock", () => {
     const s = executiveSummary([audit("PRD-1", "Cali")], [row("Cali", 0)]);
     expect(s.rescuedValue).toBe(0);
+    expect(s.unmetQueries).toBe(1);
+    expect(s.unmetValue).toBe(85000);
     expect(s.topUnmet).toEqual([{ sku: "PRD-1", producto: "Chaqueta", queries: 1 }]);
   });
 });

@@ -20,8 +20,11 @@ export function executiveSummary(audits: DetailedAudit[], rows: Row[], ticket = 
       unmet.set(sku, item);
     }
   }
-  const topUnmet = [...unmet.values()].sort((x, y) => y.queries - x.queries || x.sku.localeCompare(y.sku)).slice(0, 5);
-  return { transfers, rescuedUnits, rescuedValue: rescuedUnits * Math.max(0, ticket), topUnmet };
+  const ranked = [...unmet.values()].sort((x, y) => y.queries - x.queries || x.sku.localeCompare(y.sku));
+  const topUnmet = ranked.slice(0, 5);
+  const unmetQueries = ranked.reduce((sum, item) => sum + item.queries, 0);
+  const price = Math.max(0, ticket);
+  return { transfers, rescuedUnits, rescuedValue: rescuedUnits * price, topUnmet, unmetQueries, unmetValue: unmetQueries * price };
 }
 
 export const fmtCop = (n: number) => `$${n.toLocaleString("es-CO")} COP`;

@@ -6,7 +6,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { getSimulatedSales } from "@/lib/sales.functions";
-import { analysisCsv, transactionsCsv, summarizeSales, categorySales, dailySales, money, growth, selectSales, type SalesPeriod } from "@/lib/sales-analytics";
+import { analysisCsv, transactionsCsv, summarizeSales, categorySales, dailySales, money, growth, type SalesPeriod } from "@/lib/sales-analytics";
+import { HelpHint } from "@/components/radar/HelpHint";
 
 export const salesQuery = queryOptions({ queryKey: ["simulated-sales"], queryFn: () => getSimulatedSales() });
 const colors = ["var(--chart-1)", "var(--chart-2)", "var(--chart-3)", "var(--chart-4)", "var(--chart-5)"];
@@ -42,7 +43,7 @@ export function SalesAnalytics() {
   const timeline = dailySales(report.selected);
   return <section className="sales-report print-area space-y-6 py-3" aria-labelledby="sales-title">
     <header className="flex flex-wrap items-start justify-between gap-3">
-      <div><p className="font-mono text-xs uppercase text-primary">Inteligencia comercial · COP</p><h2 id="sales-title" className="font-display text-2xl font-semibold">Análisis de ventas</h2><p className="mt-1 text-sm text-muted-foreground">{periodLabel(period)} · {branch === "all" ? "Todas las sucursales" : branch}</p></div>
+      <div><p className="font-mono text-xs uppercase text-primary">Inteligencia comercial · COP</p><div className="flex items-center gap-1"><h2 id="sales-title" className="font-display text-2xl font-semibold">Análisis de ventas</h2><HelpHint label="Ayuda del análisis de ventas" text="Estas cifras provienen de una simulación con precios ficticios. No descuentan inventario, no confirman ventas reales y no deben leerse como demanda perdida." /></div><p className="mt-1 text-sm text-muted-foreground">{periodLabel(period)} · {branch === "all" ? "Todas las sucursales" : branch}</p></div>
       <div className="flex flex-wrap gap-2 print:hidden">
         <Button variant="outline" onClick={() => download(transactionsCsv(report.selected), `ventas-simuladas-${period}.csv`)} disabled={!report.transactions}><Download className="size-4" /> Ventas (CSV para Excel)</Button>
         <Button onClick={() => download(analysisCsv(report.products, period), `analisis-ventas-${period}.csv`)} disabled={!report.transactions}><Download className="size-4" /> Informe (CSV para Excel)</Button>

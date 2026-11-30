@@ -1,9 +1,9 @@
 import { useMemo, useState } from "react";
 import { Input } from "@/components/ui/input";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { fmtBogota } from "@/lib/inventory";
-
-import type { DetailedAudit as Row } from "@/lib/query-audit";
+import { fmtBogota, type Row as InventoryRow } from "@/lib/inventory";
+import { summarizeQueries, transferSuggestions, type DetailedAudit as Row } from "@/lib/query-audit";
+import { HelpHint } from "./HelpHint";
 
 const RESULT: Record<string, { label: string; cls: string }> = {
   completed: { label: "Completado", cls: "bg-success/15 text-success border-success/30" },
@@ -11,18 +11,57 @@ const RESULT: Record<string, { label: string; cls: string }> = {
   error: { label: "Error", cls: "bg-destructive/15 text-destructive border-destructive/30" },
 };
 
-export function AuditTable({ rows, emails }: { rows: Row[]; emails: Record<string, string> }) {
+export function AuditTable({ rows, emails, inventory = [] }: { rows: Row[]; emails: Record<string, string>; inventory?: InventoryRow[] }) {
   const [q, setQ] = useState("");
+  const metrics = useMemo(() => summarizeQueries(rows), [rows]);
+  const transfers = useMemo(() => transferSuggestions(rows, inventory).slice(0, 5), [rows, inventory]);
   const filtered = useMemo(() => {
     const t = q.trim().toLowerCase();
     if (!t) return rows;
     return rows.filter((r) => [emails[r.actor_id] ?? r.actor_id, r.intention, r.action, r.query_text ?? "", r.response_text ?? "", (r.matched_branches ?? []).join(" "), r.consulted_ids.join(" ")].join(" ").toLowerCase().includes(t));
   }, [rows, emails, q]);
+  const trends = [
+    { title: "Preguntas más frecuentes", items: metrics.questions },
+    { title: "Referencias más consultadas", items: metrics.products },
+  ];
 
   if (rows.length === 0) return <p className="text-xs text-muted-foreground">Aún no hay registros de auditoría visibles.</p>;
   return (
-    <div className="space-y-3">
-      <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar por usuario, pregunta, respuesta o sucursal…" aria-label="Buscar en auditoría" />
+    <div className="space-y-4">
+      <div className="flex items-center gap-1">
+        <h3 className="font-display text-base font-semibold">Lectura de la auditoría</h3>
+        <HelpHint label="Ayuda de auditoría" text="Consultas registradas cuenta las preguntas guardadas. Oportunidades de traslado señala stock en otra sede. Tendencias de búsqueda resume lo más pedido. Trazabilidad conserva usuario, hora, respuesta e identificadores sin alterar el historial." />
+      </div>
+      <div className="grid gap-4 lg:grid-cols-2">
+        <article className="space-y-3 rounded-xl border bg-card p-4">
+          <h3 className="font-semibold">1. Consultas registradas</h3>
+          <p className="font-display text-3xl font-semibold">{metrics.total}</p>
+          <p className="text-xs text-muted-foreground">{metrics.unavailable} sin stock o sin coincidencias. El resumen usa los últimos {rows.length} registros visibles y no representa ventas perdidas confirmadas.</p>
+          <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar por usuario, pregunta, respuesta o sucursal…" aria-label="Buscar en auditoría" />
+        </article>
+        <article className="space-y-3 rounded-xl border bg-card p-4">
+          <h3 className="font-semibold">2. Oportunidades de traslado</h3>
+          {transfers.length === 0 ? <p className="text-sm text-muted-foreground">No hay unidades en otra sede para las referencias consultadas en cero.</p> : transfers.map((t) => (
+            <p key={t.sku + t.to} className="rounded-lg border border-warning bg-warning/20 p-3 text-sm"><b>Alerta logística:</b> {t.queries} {t.queries === 1 ? "consulta" : "consultas"} de {t.sku} ({t.producto}) en {t.to} (0 unidades). Hay {t.units} unidades en {t.from}. Sugerencia: solicitar traslado inter-sedes.</p>
+          ))}
+        </article>
+        <article className="space-y-3 rounded-xl border bg-card p-4">
+          <h3 className="font-semibold">3. Tendencias de búsqueda</h3>
+          <div className="grid gap-4 sm:grid-cols-2">
+            {trends.map((list) => (
+              <div key={list.title}>
+                <h4 className="mb-2 text-sm font-medium">{list.title}</h4>
+                {list.items.length ? <ol className="space-y-2">{list.items.map(([label, count]) => <li key={label} className="flex items-start justify-between gap-3 text-xs"><span className="break-words">{label}</span><span className="font-mono text-primary">{count}</span></li>)}</ol> : <p className="text-xs text-muted-foreground">Sin consultas detalladas todavía.</p>}
+              </div>
+            ))}
+          </div>
+        </article>
+        <article className="space-y-3 rounded-xl border bg-card p-4">
+          <h3 className="font-semibold">4. Trazabilidad</h3>
+          <p className="text-xs text-muted-foreground">Cada fila conserva la hora de Colombia, el usuario, la pregunta, la respuesta registrada y los identificadores consultados. Las sucursales corresponden al inventario consultado, no a la ubicación del vendedor.</p>
+          <p className="text-sm">{metrics.vendors.length} {metrics.vendors.length === 1 ? "usuario con consultas detalladas" : "usuarios con consultas detalladas"} · {metrics.branches.length} sucursales en el resumen.</p>
+        </article>
+      </div>
       <div className="max-h-[60vh] overflow-auto rounded-lg border">
         <Table>
           <TableHeader>

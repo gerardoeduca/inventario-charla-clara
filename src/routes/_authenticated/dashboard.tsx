@@ -16,7 +16,6 @@ import { useAuthUi } from "@/lib/auth-ui";
 import { getInventoryWorkspace } from "@/lib/inventory.functions";
 import { auditToCsv, type AuditRow } from "@/lib/audit-csv";
 import { Brand } from "@/components/radar/Brand";
-import { QueryMetrics } from "@/components/radar/QueryMetrics";
 import { AuditTable } from "@/components/radar/AuditTable";
 import { ExecutiveReport } from "@/components/radar/ExecutiveReport";
 import { StoreNameField } from "@/components/radar/StoreNameField";
@@ -83,7 +82,7 @@ function Dashboard() {
           </div>
           <p className="text-xs text-muted-foreground">{user?.email} · {data.rows.length} registros</p>
         </div>
-        <div className="flex flex-wrap items-center gap-2"><StoreNameField /><Button asChild variant="outline" size="sm"><a href={SURVEY_URL} target="_blank" rel="noopener noreferrer"><MessageSquare className="size-4" /> PQR del vendedor</a></Button><Button variant="outline" size="sm" onClick={() => void signOut()}>Cerrar sesión</Button></div>
+        <div className="flex flex-wrap items-center gap-2">{isAdmin && <StoreNameField canEdit />}<Button asChild variant="outline" size="sm"><a href={SURVEY_URL} target="_blank" rel="noopener noreferrer"><MessageSquare className="size-4" /> PQR del vendedor</a></Button><Button variant="outline" size="sm" onClick={() => void signOut()}>Cerrar sesión</Button></div>
       </header>
 
       <Tabs defaultValue="consulta" className="space-y-4">
@@ -120,8 +119,7 @@ function Dashboard() {
                   </div>
                 </div>
                 {showReport && <ExecutiveReport audits={data.audit} rows={data.rows} />}
-                <QueryMetrics rows={data.audit} emails={data.emails} inventory={data.rows} />
-                <AuditTable rows={data.audit} emails={data.emails} />
+                <AuditTable rows={data.audit} emails={data.emails} inventory={data.rows} />
               </section>
             </TabsContent>
           </>

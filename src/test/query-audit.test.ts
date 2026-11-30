@@ -27,7 +27,7 @@ describe("detailed query audit", () => {
   });
 });
 describe("commercial configuration", () => {
-  it("uses the supplied external survey", () => expect(SURVEY_URL).toBe("https://docs.google.com/forms/d/e/1FAIpQLScnzKpzzzh-czwUClZpQOV3rxwgIca8TkKqRPSRFtH6tHGcwA/viewform"));
+  it("uses the supplied external survey", () => expect(SURVEY_URL).toBe("https://docs.google.com/forms/d/e/1FAIpQLSfsKiVIdfCBoE6YHBLCAZewd_lomyfm-ZpdQ06zghKl8lbzZQ/viewform"));
   it("keeps the proposed semestral price", () => expect(PLANS.find((p) => p.label === "Semestral")?.cop).toBe(900000));
   it("keeps the proposed annual price", () => expect(PLANS.find((p) => p.label === "Anual")?.cop).toBe(1440000));
 });

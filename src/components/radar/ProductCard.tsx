@@ -1,10 +1,11 @@
-import { Copy, MessageCircle } from "lucide-react";
+import { Copy, MessageCircle, Volume2 } from "lucide-react";
 import { toast } from "sonner";
 import type { Group } from "@/lib/inventory";
 import { whatsappConfirmation } from "@/lib/query-audit";
 import { BRANCH_PHONES } from "@/lib/branches";
 import { whatsappLink } from "@/lib/whatsapp";
 import { Button } from "@/components/ui/button";
+import { cardSpeech, speakSpanish } from "@/lib/speech";
 import { cn } from "@/lib/utils";
 import { GroupCard, RecordsTable, fmtDate } from "./shared";
 
@@ -25,7 +26,7 @@ export function ProductCard({ g }: { g: Group }) {
     <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3">
       <div className="min-w-0">
         <span className="rounded bg-muted px-1.5 py-0.5 font-mono text-[11px]">{c.sku}</span>
-        <h3 className="mt-1 truncate text-sm font-semibold">{c.producto}</h3>
+        <div className="mt-1 flex items-center gap-1"><h3 className="truncate text-sm font-semibold">{c.producto}</h3><Button type="button" size="icon" variant="ghost" className="size-7 shrink-0" aria-label="Leer resumen en voz alta" title="Leer resumen en voz alta" onClick={() => speakSpanish(cardSpeech(c))}><Volume2 className="size-4" /></Button></div>
         <div className="mt-1 flex flex-wrap items-center gap-2">
           <span className="inline-flex items-center gap-1.5"><span className="size-4 shrink-0 rounded-full border" style={{ backgroundColor: SWATCH[c.color.toLowerCase()] ?? "transparent" }} aria-hidden />{c.color}</span>
           <span className="rounded-full border px-2 py-0.5 font-semibold">Talla {c.talla}</span>

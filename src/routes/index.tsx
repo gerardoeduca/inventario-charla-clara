@@ -8,7 +8,6 @@ import { Brand } from "@/components/radar/Brand";
 import { SURVEY_URL } from "@/lib/brand";
 import { Plans, RoiCalculator, RetailSources } from "@/components/radar/Commercial";
 import { FaqSection } from "@/components/radar/FaqSection";
-import { StoreNameField } from "@/components/radar/StoreNameField";
 import { PlayCircle } from "lucide-react";
 
 export const Route = createFileRoute("/")({
@@ -28,7 +27,7 @@ function Index() {
     catch { toast.error("No se pudo copiar; abre el formulario PQR con el enlace."); }
   };
   return <main className="mx-auto max-w-6xl px-5 sm:px-8">
-    <header className="flex flex-wrap items-center justify-between gap-4 border-b py-4"><Brand /><div className="flex flex-wrap items-center gap-2"><StoreNameField /><Button asChild variant="outline"><Link to="/auth">Iniciar sesión <ArrowUpRight className="size-4" /></Link></Button></div></header>
+    <header className="flex flex-wrap items-center justify-between gap-4 border-b py-4"><Brand /><div className="flex flex-wrap items-center gap-2"><Button asChild variant="outline"><Link to="/auth">Iniciar sesión <ArrowUpRight className="size-4" /></Link></Button></div></header>
     <section className="space-y-6 py-10 sm:py-14">
       <p className="font-mono text-xs uppercase text-primary">Inventario conectado · Decisiones claras</p>
       <h1 className="font-display text-5xl font-semibold sm:text-6xl">ai Stock<sup className="align-top text-xl">®</sup></h1>

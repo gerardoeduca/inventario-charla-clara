@@ -1,11 +1,35 @@
 import { useEffect, useState } from "react";
+import { toast } from "sonner";
 import { Input } from "@/components/ui/input";
 import { useStoreName } from "@/lib/store-name";
 
-export function StoreNameField() {
-  const [name, save] = useStoreName();
+export function StoreNameField({ canEdit = false }: { canEdit?: boolean }) {
+  const [name, save, logo, saveLogo, clearLogo] = useStoreName();
   const [draft, setDraft] = useState(name);
   useEffect(() => setDraft(name), [name]);
-  return <Input value={draft} onChange={(e) => setDraft(e.target.value)} onBlur={() => save(draft)} onKeyDown={(e) => { if (e.key === "Enter") save(draft); }}
-    placeholder="Nombre de tu tienda" aria-label="Nombre de tu tienda" maxLength={40} className="h-8 w-44 text-xs" />;
+  if (!canEdit) return null;
+  const onLogo = (file: File | undefined) => {
+    if (!file) return;
+    if (!["image/png", "image/jpeg", "image/webp"].includes(file.type) || file.size > 300_000) {
+      toast.error("El logo debe ser PNG, JPG o WebP de menos de 300 KB.");
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      const value = typeof reader.result === "string" ? reader.result : "";
+      if (!saveLogo(value)) toast.error("No se pudo guardar el logo.");
+    };
+    reader.readAsDataURL(file);
+  };
+  return (
+    <div className="flex flex-wrap items-center gap-2">
+      <Input value={draft} onChange={(e) => setDraft(e.target.value)} onBlur={() => save(draft)} onKeyDown={(e) => { if (e.key === "Enter") save(draft); }}
+        placeholder="Nombre de tu tienda" aria-label="Nombre de tu tienda" maxLength={40} className="h-8 w-44 text-xs" />
+      <label className="inline-flex h-8 cursor-pointer items-center rounded-md border px-2 text-xs">
+        Subir logo
+        <input type="file" accept="image/png,image/jpeg,image/webp" className="sr-only" aria-label="Subir logo de la tienda" onChange={(e) => { onLogo(e.target.files?.[0]); e.target.value = ""; }} />
+      </label>
+      {logo && <button type="button" className="text-xs text-muted-foreground underline" onClick={clearLogo}>Quitar logo</button>}
+    </div>
+  );
 }
