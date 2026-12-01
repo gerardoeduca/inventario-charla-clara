@@ -84,7 +84,7 @@ export function Chat({ ds, history = [] }: { ds: DatasetState; history?: History
               )}
               {message.answer?.alternatives.map((alternative) => {
                 const from = alternative.from.chosen;
-                return from ? <FulfillmentPanel key={`plan-${alternative.from.sku}-${alternative.from.sucursal}`} from={from} options={alternative.options.map((option) => ({ sucursal: option.group.sucursal, chosen: option.group.chosen }))} /> : null;
+                return from ? <FulfillmentPanel key={`plan-${alternative.from.sku}-${alternative.from.sucursal}`} from={from} options={alternative.options.map((option) => ({ sucursal: option.group.sucursal, chosen: option.group.chosen }))} canRegister /> : null;
               })}
               {message.answer?.alternatives.map((alternative) => (
                 <div key={alternative.from.sku + alternative.from.sucursal} className="rounded border border-dashed bg-card p-2 text-xs">

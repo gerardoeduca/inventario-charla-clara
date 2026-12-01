@@ -107,6 +107,63 @@ export type Database = {
         }
         Relationships: []
       }
+      reservations: {
+        Row: {
+          cliente: string | null
+          code: string
+          color: string
+          created_at: string
+          created_by: string
+          estado: string
+          id: string
+          modalidad: string
+          notas: string | null
+          producto: string
+          sku: string
+          sucursal_destino: string
+          sucursal_origen: string
+          talla: string
+          telefono: string | null
+          updated_at: string
+        }
+        Insert: {
+          cliente?: string | null
+          code?: string
+          color: string
+          created_at?: string
+          created_by: string
+          estado?: string
+          id?: string
+          modalidad: string
+          notas?: string | null
+          producto: string
+          sku: string
+          sucursal_destino: string
+          sucursal_origen: string
+          talla: string
+          telefono?: string | null
+          updated_at?: string
+        }
+        Update: {
+          cliente?: string | null
+          code?: string
+          color?: string
+          created_at?: string
+          created_by?: string
+          estado?: string
+          id?: string
+          modalidad?: string
+          notas?: string | null
+          producto?: string
+          sku?: string
+          sucursal_destino?: string
+          sucursal_origen?: string
+          talla?: string
+          telefono?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
       simulated_sales: {
         Row: {
           categoria: string

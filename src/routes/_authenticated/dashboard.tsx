@@ -20,6 +20,8 @@ import { AuditTable } from "@/components/radar/AuditTable";
 import { ExecutiveReport } from "@/components/radar/ExecutiveReport";
 import { StoreNameField } from "@/components/radar/StoreNameField";
 import { useState } from "react";
+import { ReservationsPanel } from "@/components/radar/ReservationsPanel";
+import { InventoryComparator } from "@/components/radar/InventoryComparator";
 
 const workspaceQuery = queryOptions({
   queryKey: ["inventory-workspace"],
@@ -89,6 +91,8 @@ function Dashboard() {
         <TabsList className="h-auto w-full flex-wrap justify-start">
           <TabsTrigger value="consulta">Consulta rápida</TabsTrigger>
           <TabsTrigger value="inventario">Catálogo de inventario</TabsTrigger>
+          <TabsTrigger value="apartados">Apartados y traslados</TabsTrigger>
+          {isAdmin && <TabsTrigger value="comparador">Comparador de inventario</TabsTrigger>}
           {isAdmin && <TabsTrigger value="admin-inventario">Administrar inventario</TabsTrigger>}
           {isAdmin && <TabsTrigger value="usuarios">Gestión de usuarios</TabsTrigger>}
           {isAdmin && <TabsTrigger value="importar">Importar CSV</TabsTrigger>}
@@ -97,6 +101,8 @@ function Dashboard() {
         </TabsList>
         <TabsContent value="consulta"><Chat ds={{ rows: data.rows, status: "ok" }} history={data.audit.filter((a) => a.actor_id === user?.id && (a.query_text || a.intention.startsWith("consulta")))} /></TabsContent>
         <TabsContent value="inventario"><InventoryTable rows={data.rows} /></TabsContent>
+        <TabsContent value="apartados"><ReservationsPanel /></TabsContent>
+        {isAdmin && <TabsContent value="comparador"><InventoryComparator currentRows={data.rows} /></TabsContent>}
         {isAdmin && (
           <>
             <TabsContent value="ventas"><SalesAnalytics /></TabsContent>

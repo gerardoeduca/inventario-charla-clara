@@ -8,6 +8,13 @@
       "when": 1796003854962,
       "tag": "0000_simulated_sales_2026",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796093044159,
+      "tag": "0001_create_reservations",
+      "breakpoints": true
     }
   ]
 }

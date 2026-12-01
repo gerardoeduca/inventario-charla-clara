@@ -43,3 +43,5 @@ use the editor.
 - Inventory row CRUD goes through admin-only server functions (`saveInventoryItem`/`deleteInventoryItem`) that audit each change; why: inventory table RLS stays read-only for clients.
 - Sales analytics uses immutable seeded simulation snapshots in a separate admin-readable table and pure calculations; why: demonstrations must never decrement inventory or imply actual sales.
 - Browser speech recognition is initialized after hydration and only fills the query for explicit submission; why: recognition availability varies and transcriptions must not trigger accidental audits.
+- Reservations (apartados) live in the shared `reservations` table; status changes go through `updateReservationStatus`, which discounts 1 origin unit on pendiente→apartado and restocks on cancel (pure rules in `src/lib/reservations.ts`); why: one shared inbox across branches with auditable stock moves.
+- Inventory comparator diffs the bundled CSV baseline against live inventory (pure `src/lib/inventory-compare.ts`); why: deterministic, testable variance report.
